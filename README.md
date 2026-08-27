@@ -4,14 +4,17 @@ Ask a question about a podcast. Get an answer, and get sent to the exact
 second someone said it.
 
 ```
-Q: what should women know about menopause and hormone therapy?
+Q: how should teams think about using AI coding assistants?
 
-Hormone replacement therapy is an evolving conversation, particularly
-regarding its use during perimenopause, not just menopause...
+Teams should think about using AI coding assistants by recognizing the
+spectrum of adoption and willingness among team members. Some may be
+enthusiastic and eager to integrate AI into their workflows, while others
+may resist ceding control to AI tools...
 
 Sources:
-  · The Diary Of A CEO — Dr Rachel Rubin · 24:45
-  · The Diary Of A CEO — Dr Rachel Rubin · 27:09
+  · Data Engineering Podcast — The AI-First Data Engineer · 5:20
+  · Talk Python To Me — #550: AI Contributions and Maintainer Load · 48:34
+  · Screaming in the Cloud — Coding Agents, Chaos, and the Future of Dev Work · 0:57
 ```
 
 Every claim clickable, straight to the second it was said.
@@ -228,7 +231,7 @@ Observations with architectural consequences, each marked MEASURED or ASSUMED:
 - Episode-level topic filtering (metadata is captured; the filter isn't wired)
 - **Retrieval evaluation.** Hit-rate/MRR need a hand-built golden set. Not
   claimed until that exists.
-- **The 0.25 confidence floor is now the most likely next defect.** It is set
+- **The confidence floor (currently 0.54) is the most likely next defect.** It is set
   by inspection, not calibrated, and it drifts with corpus size: 0.105 → 0.188
   → 0.227 on an identical off-topic query as the corpus grew to 7,377 chunks.
   The margin is down to 0.023. See F-1 for the four remedies; the relative-signal
@@ -238,12 +241,6 @@ Observations with architectural consequences, each marked MEASURED or ASSUMED:
 on different scales (~0.5 / ~4.6 / ~0.016). Blending works; cross-mode score
 comparison does not. Confidence is measured separately by cosine similarity for
 exactly this reason.
-
-## Lineage
-
-Structure carried forward from a 2024 Weaviate course project — same embedding
-model, same keyword/vector/hybrid comparison. That version needed a hosted
-cluster and an API key; this runs from a local directory.
 
 Transcripts are fetched at index time on the user's machine and are never
 redistributed. Point it at a corpus you have the rights to use.
