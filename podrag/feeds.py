@@ -8,10 +8,10 @@ which is what gives us word-level timestamps anyway.
 """
 from __future__ import annotations
 
-import urllib.request
-import xml.etree.ElementTree as ET
 from dataclasses import dataclass, asdict
 from typing import Iterator
+
+from podrag.net import fetch_public_bytes, parse_xml_safe
 
 NS = {
     "itunes": "http://www.itunes.com/dtds/podcast-1.0.dtd",
@@ -50,13 +50,11 @@ def _text(el, path: str) -> str | None:
 
 
 def fetch_feed(feed_url: str) -> bytes:
-    req = urllib.request.Request(feed_url, headers={"User-Agent": "podrag/0.1"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read()
+    return fetch_public_bytes(feed_url, timeout=30)
 
 
 def parse_episodes(raw: bytes, show: str) -> Iterator[Episode]:
-    root = ET.fromstring(raw)
+    root = parse_xml_safe(raw)
     for item in root.findall(".//item"):
         enc = item.find("enclosure")
         if enc is None or not enc.get("url"):

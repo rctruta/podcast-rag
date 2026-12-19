@@ -20,7 +20,7 @@ import numpy as np
 import yaml
 from sentence_transformers import CrossEncoder, SentenceTransformer
 
-from calibrate import POSITIVE, prf, separation, sweep
+from calibrate import POSITIVE, separation, sweep
 
 DB_PATH, TABLE, QUESTIONS = "podrag.lance", "chunks", "eval/questions.yaml"
 BI = "all-MiniLM-L6-v2"
@@ -43,7 +43,7 @@ def main() -> int:
     ce = CrossEncoder(CROSS)
 
     top_cos, ce_max = [], []
-    for q, qv in zip(qs, qvs):
+    for q, qv in zip(qs, qvs, strict=False):
         sims = mat @ qv
         idx = np.argpartition(sims, -RERANK_K)[-RERANK_K:]
         idx = idx[np.argsort(sims[idx])[::-1]]
@@ -76,7 +76,7 @@ def main() -> int:
                   f"{tp:>3} {fp:>3} {fn:>3} {tn:>3}")
 
     print("\nPer-question (sorted by cross-encoder score):")
-    for rec, c, tc in sorted(zip(spec, ce_max, top_cos),
+    for rec, c, tc in sorted(zip(spec, ce_max, top_cos, strict=False),
                              key=lambda x: x[1], reverse=True):
         print(f"  {rec['label']:>10} | ce {c:>8.3f} | cos {tc:.3f} | {rec['q'][:56]}")
     return 0

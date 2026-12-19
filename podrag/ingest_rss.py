@@ -10,11 +10,9 @@ at a moment; with HTML or plain text they point at the episode, and
 """
 from __future__ import annotations
 
-import urllib.request
-import xml.etree.ElementTree as ET
-
 from podrag.chunks import Chunk, chunk_words
 from podrag.manifest import record as record_manifest
+from podrag.net import fetch_public_bytes, parse_xml_safe
 from podrag.rss_transcripts import (fetch, has_timings, parse, slug,
                                     transcripts_for_item)
 from podrag.store import save_segments, stored_episodes
@@ -30,16 +28,14 @@ def _text(el, path):
 
 
 def fetch_feed(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "podrag/0.1"})
-    with urllib.request.urlopen(req, timeout=45) as r:
-        return r.read()
+    return fetch_public_bytes(url, timeout=45)
 
 
 def ingest_feed(feed_url: str, *, limit: int = 5, show: str | None = None,
                 transcripts_root: str = "./transcripts", refetch: bool = False,
                 verbose: bool = True) -> tuple[list[Chunk], list[dict]]:
     raw = fetch_feed(feed_url)
-    root = ET.fromstring(raw)
+    root = parse_xml_safe(raw)
     channel = root.find("channel")
     show_title = _text(channel, "title") or "unknown"
     link = _text(channel, "link")

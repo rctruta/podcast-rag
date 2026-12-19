@@ -1,7 +1,7 @@
 """RSS transcript parsing — the sanctioned source. No network."""
 import pytest
-import xml.etree.ElementTree as ET
 
+from podrag.net import parse_xml_safe
 from podrag.rss_transcripts import (has_timings, parse, parse_json, parse_vtt,
                                     slug, transcripts_for_item)
 
@@ -32,7 +32,7 @@ def test_vtt_cues_become_timed_segments():
 
 def test_timestamped_formats_are_preferred_over_untimed():
     """Citation fidelity is the ranking criterion — VTT before JSON before HTML."""
-    refs = transcripts_for_item(ET.fromstring(ITEM))
+    refs = transcripts_for_item(parse_xml_safe(ITEM))
     assert refs[0].mime == "text/vtt"
     assert refs[-1].mime == "text/html"
 
@@ -60,7 +60,7 @@ def test_timed_formats_report_timings():
 
 
 def test_item_without_transcript_tag_yields_nothing():
-    assert transcripts_for_item(ET.fromstring("<item><title>x</title></item>")) == []
+    assert transcripts_for_item(parse_xml_safe("<item><title>x</title></item>")) == []
 
 
 @pytest.mark.parametrize("name,expected", [
@@ -70,3 +70,31 @@ def test_item_without_transcript_tag_yields_nothing():
 ])
 def test_show_slug(name, expected):
     assert slug(name) == expected
+
+
+@pytest.mark.parametrize("bad_url", [
+    "file:///etc/passwd",
+    "http://127.0.0.1:8080/feed.xml",
+    "http://localhost/feed.xml",
+    "http://169.254.169.254/latest/meta-data/",
+    "http://10.0.0.1/internal",
+])
+def test_validate_public_url_blocks_ssrf(bad_url):
+    from podrag.net import validate_public_url
+    with pytest.raises(ValueError):
+        validate_public_url(bad_url)
+
+
+def test_validate_local_ollama_url_blocks_remote_hosts():
+    from podrag.net import validate_local_ollama_url
+    with pytest.raises(ValueError):
+        validate_local_ollama_url("https://evil.example.com")
+    scheme, host, port, path = validate_local_ollama_url("http://localhost:11434")
+    assert (scheme, host, port, path) == ("http", "localhost", 11434, "/api/tags")
+
+
+def test_parse_xml_safe_rejects_xxe():
+    from defusedxml.common import EntitiesForbidden
+    xxe = '<!DOCTYPE foo [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><item>&xxe;</item>'
+    with pytest.raises(EntitiesForbidden):
+        parse_xml_safe(xxe)

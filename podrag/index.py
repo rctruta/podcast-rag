@@ -84,7 +84,7 @@ def build_index(chunks: Iterable[Chunk], db_path: str = "./podrag.lance",
         "chunk_index": c.chunk_index,
         "start_s": c.start_s,
         "end_s": c.end_s,
-    } for c, v in zip(chunks, vectors)]
+    } for c, v in zip(chunks, vectors, strict=False)]
 
     db = connect(db_path)
     if mode == "add" and TABLE in db.table_names():

@@ -134,10 +134,10 @@ def sweep(values: list[float], labels: list[bool], beta: float):
 
     best = None
     for t in cands:
-        tp = sum(1 for v, y in zip(values, labels) if v >= t and y)
-        fp = sum(1 for v, y in zip(values, labels) if v >= t and not y)
-        fn = sum(1 for v, y in zip(values, labels) if v < t and y)
-        tn = sum(1 for v, y in zip(values, labels) if v < t and not y)
+        tp = sum(1 for v, y in zip(values, labels, strict=False) if v >= t and y)
+        fp = sum(1 for v, y in zip(values, labels, strict=False) if v >= t and not y)
+        fn = sum(1 for v, y in zip(values, labels, strict=False) if v < t and y)
+        tn = sum(1 for v, y in zip(values, labels, strict=False) if v < t and not y)
         f = prf(tp, fp, fn, beta)
         if best is None or f > best[0]:
             p = tp / (tp + fp) if (tp + fp) else 0.0
@@ -153,8 +153,8 @@ def separation(values: list[float], labels: list[bool]) -> tuple[float, float]:
     second. This is threshold-free, so it measures the SIGNAL rather than a
     particular operating point.
     """
-    pos = [v for v, y in zip(values, labels) if y]
-    neg = [v for v, y in zip(values, labels) if not y]
+    pos = [v for v, y in zip(values, labels, strict=False) if y]
+    neg = [v for v, y in zip(values, labels, strict=False) if not y]
     return (min(pos) if pos else float("nan"),
             max(neg) if neg else float("nan"))
 
@@ -165,10 +165,11 @@ def main() -> int:
     mat_full = np.vstack(df["vector"].to_numpy()).astype("float32")
     # Guard: the cosine identity below assumes unit-norm rows.
     norms = np.linalg.norm(mat_full, axis=1)
-    assert np.allclose(norms, 1.0, atol=1e-3), (
-        f"stored vectors are not unit-norm (min {norms.min():.4f}, "
-        f"max {norms.max():.4f}); dot product would not be cosine"
-    )
+    if not np.allclose(norms, 1.0, atol=1e-3):
+        raise ValueError(
+            f"stored vectors are not unit-norm (min {norms.min():.4f}, "
+            f"max {norms.max():.4f}); dot product would not be cosine"
+        )
 
     spec = yaml.safe_load(open(QUESTIONS))["questions"]
     model = SentenceTransformer(MODEL)
@@ -238,17 +239,17 @@ def main() -> int:
     print("CURRENT GATE (top_cos >= 0.25) on this set")
     print("=" * 72)
     vals = [s.top_cos for s in all_sig]
-    tp = sum(1 for v, y in zip(vals, labels) if v >= 0.25 and y)
-    fp = sum(1 for v, y in zip(vals, labels) if v >= 0.25 and not y)
-    fn = sum(1 for v, y in zip(vals, labels) if v < 0.25 and y)
-    tn = sum(1 for v, y in zip(vals, labels) if v < 0.25 and not y)
+    tp = sum(1 for v, y in zip(vals, labels, strict=False) if v >= 0.25 and y)
+    fp = sum(1 for v, y in zip(vals, labels, strict=False) if v >= 0.25 and not y)
+    fn = sum(1 for v, y in zip(vals, labels, strict=False) if v < 0.25 and y)
+    tn = sum(1 for v, y in zip(vals, labels, strict=False) if v < 0.25 and not y)
     print(f"  TP {tp}  FP {fp}  FN {fn}  TN {tn}")
     print(f"  precision {tp/(tp+fp) if tp+fp else 0:.2f}  "
           f"recall {tp/(tp+fn) if tp+fn else 0:.2f}  "
           f"F0.5 {prf(tp, fp, fn, 0.5):.3f}")
 
     print("\nPer-question detail (sorted by z_excess):")
-    rows = sorted(zip(spec, all_sig), key=lambda x: x[1].z_excess, reverse=True)
+    rows = sorted(zip(spec, all_sig, strict=False), key=lambda x: x[1].z_excess, reverse=True)
     for rec, s in rows:
         mark = "OPEN " if s.top_cos >= 0.25 else "refuse"
         print(f"  {rec['label']:>10} | cos {s.top_cos:.3f} | zx {s.z_excess:>6.2f} "

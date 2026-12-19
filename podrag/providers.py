@@ -5,8 +5,10 @@ supplies whatever they have — or runs Ollama locally and pays nothing.
 """
 from __future__ import annotations
 
+import json
 import os
-import urllib.request
+
+from podrag.net import fetch_local_bytes
 
 # litellm model prefix -> the env var that unlocks it
 PROVIDERS = {
@@ -21,9 +23,7 @@ PROVIDERS = {
 def ollama_models(host: str = "http://localhost:11434") -> list[tuple[str, str]]:
     """Local models need no key and cost nothing."""
     try:
-        with urllib.request.urlopen(f"{host}/api/tags", timeout=2) as r:
-            import json
-            data = json.load(r)
+        data = json.loads(fetch_local_bytes(host, "/api/tags", timeout=2).decode("utf-8"))
         return [(f"ollama/{m['name']}", "Ollama (local, free)")
                 for m in data.get("models", [])]
     except Exception:

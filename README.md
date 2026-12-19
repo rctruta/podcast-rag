@@ -26,7 +26,7 @@ by the show itself. Every number below is measured on it.*
 
 ## Why I built this
 
-There is an enormous amount of health information in long-form podcasts ([a wellness podcast](https://www.youtube.com/@redacted-show), [Andrew another show](https://www.youtube.com/@hubermanlab), [The Diary Of A CEO](https://www.youtube.com/@TheDiaryOfACEO), and others) and no way to keep track of it. 
+There is an enormous amount of technical and health information buried in long-form podcasts (e.g., *The Diary Of A CEO*, *Data Engineering Podcast*, *Talk Python To Me*, *Practical AI*, and *Oxide and Friends*) and no reliable way to track claims across episodes.
 
 Moreover, sometimes the information conflicts across sources, and you cannot verify a claim without re-listening to hours of audio.
 
@@ -244,4 +244,3 @@ exactly this reason.
 
 Transcripts are fetched at index time on the user's machine and are never
 redistributed. Point it at a corpus you have the rights to use.
-

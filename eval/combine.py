@@ -45,9 +45,9 @@ def fit_threshold(vals, labels, beta=BETA):
                                  for i in range(len(order)-1)] + [order[-1] + 1e-6]
     best = (-1.0, cands[0])
     for t in cands:
-        tp = sum(1 for v, y in zip(vals, labels) if v >= t and y)
-        fp = sum(1 for v, y in zip(vals, labels) if v >= t and not y)
-        fn = sum(1 for v, y in zip(vals, labels) if v < t and y)
+        tp = sum(1 for v, y in zip(vals, labels, strict=False) if v >= t and y)
+        fp = sum(1 for v, y in zip(vals, labels, strict=False) if v >= t and not y)
+        fn = sum(1 for v, y in zip(vals, labels, strict=False) if v < t and y)
         f = prf(tp, fp, fn, beta)
         if f > best[0]:
             best = (f, t)
@@ -55,10 +55,10 @@ def fit_threshold(vals, labels, beta=BETA):
 
 
 def score(pred, labels, beta=BETA):
-    tp = sum(1 for p, y in zip(pred, labels) if p and y)
-    fp = sum(1 for p, y in zip(pred, labels) if p and not y)
-    fn = sum(1 for p, y in zip(pred, labels) if not p and y)
-    tn = sum(1 for p, y in zip(pred, labels) if not p and not y)
+    tp = sum(1 for p, y in zip(pred, labels, strict=False) if p and y)
+    fp = sum(1 for p, y in zip(pred, labels, strict=False) if p and not y)
+    fn = sum(1 for p, y in zip(pred, labels, strict=False) if not p and y)
+    tn = sum(1 for p, y in zip(pred, labels, strict=False) if not p and not y)
     p = tp / (tp + fp) if tp + fp else 0.0
     r = tp / (tp + fn) if tp + fn else 0.0
     return prf(tp, fp, fn, beta), p, r, tp, fp, fn, tn
@@ -79,7 +79,7 @@ def main() -> int:
     qvs = bi.encode(qs, normalize_embeddings=True)
 
     cos, cem = [], []
-    for q, qv in zip(qs, qvs):
+    for q, qv in zip(qs, qvs, strict=False):
         sims = mat @ qv
         idx = np.argpartition(sims, -RERANK_K)[-RERANK_K:]
         idx = idx[np.argsort(sims[idx])[::-1]]

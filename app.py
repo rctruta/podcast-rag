@@ -105,10 +105,10 @@ with st.sidebar:
 
     st.divider()
     st.caption("Corpus")
-    for slug, show in sorted(manifest.items(), key=lambda kv: kv[1]["name"]):
+    for _slug, show in sorted(manifest.items(), key=lambda kv: kv[1]["name"]):
         url = show.get("channel_url") or ""
         st.markdown(f"**[{show['name']}]({url})**" if url else f"**{show['name']}**")
-        for guid, ep in sorted(show["episodes"].items(),
+        for _guid, ep in sorted(show["episodes"].items(),
                                key=lambda kv: kv[1].get("published", ""),
                                reverse=True):
             mins = ep.get("duration_s", 0) // 60

@@ -9,13 +9,16 @@ dependencies = [
   "lancedb>=0.34",
   "sentence-transformers>=3.0",
   "pyarrow>=17",
-  "a third-party caption library>=1.2",
+  "defusedxml>=0.7",
   "python-dotenv>=1.0",
 ]
 
 [project.optional-dependencies]
 ui = ["streamlit>=1.40"]
 synth = ["litellm>=1.50"]
+
+[dependency-groups]
+dev = ["pytest>=8", "litellm>=1.50"]
 
 [build-system]
 requires = ["hatchling"]
