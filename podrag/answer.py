@@ -95,7 +95,7 @@ def ask(question: str, *, k: int = 5, search_type: str = "hybrid",
                       reason="retrieval returned nothing")
 
     sims = score_confidence(question, hits)
-    ranked = sorted(zip(hits, sims), key=lambda t: t[1], reverse=True)
+    ranked = sorted(zip(hits, sims, strict=False), key=lambda t: t[1], reverse=True)
     best = ranked[0][1]
 
     if best < min_confidence:

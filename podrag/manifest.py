@@ -21,9 +21,10 @@ def path_for(root: str = "./transcripts") -> Path:
 
 def load(root: str = "./transcripts") -> dict:
     p = path_for(root)
-    if not p.exists():
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except FileNotFoundError:
         return {}
-    return json.loads(p.read_text())
 
 
 def record(*, slug: str, show_name: str, channel_url: str, episode_guid: str,

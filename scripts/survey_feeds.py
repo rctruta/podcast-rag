@@ -13,8 +13,8 @@ import argparse
 import json
 import sys
 import urllib.parse
-import urllib.request
-import xml.etree.ElementTree as ET
+
+from podrag.net import fetch_public_bytes, parse_xml_safe
 
 NS = {"podcast": "https://podcastindex.org/namespace/1.0"}
 
@@ -22,19 +22,20 @@ NS = {"podcast": "https://podcastindex.org/namespace/1.0"}
 def probe(term: str, checked: int = 20):
     """(show_name, feed_url, episodes_with_tag, episodes_checked, formats)."""
     q = urllib.parse.quote(term)
-    d = json.load(urllib.request.urlopen(
-        f"https://itunes.apple.com/search?term={q}&entity=podcast&limit=1",
-        timeout=20))
+    d = json.loads(
+        fetch_public_bytes(
+            f"https://itunes.apple.com/search?term={q}&entity=podcast&limit=1",
+            timeout=20,
+        ).decode("utf-8")
+    )
     if not d["results"]:
         return term, None, 0, 0, set()
     r = d["results"][0]
     name, feed = r["collectionName"], r.get("feedUrl")
     if not feed:
         return name, None, 0, 0, set()
-    raw = urllib.request.urlopen(
-        urllib.request.Request(feed, headers={"User-Agent": "podrag/0.1"}),
-        timeout=30).read()
-    items = ET.fromstring(raw).findall(".//item")[:checked]
+    raw = fetch_public_bytes(feed, timeout=30)
+    items = parse_xml_safe(raw).findall(".//item")[:checked]
     n, fmts = 0, set()
     for it in items:
         ts = it.findall("podcast:transcript", NS)

@@ -23,10 +23,10 @@ do not, so they are last and yield a single untimed block.
 from __future__ import annotations
 
 import re
-import urllib.request
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
+from podrag.net import fetch_public_bytes
 from podrag.transcripts import Segment
 
 NS = {"podcast": "https://podcastindex.org/namespace/1.0"}
@@ -56,9 +56,7 @@ def transcripts_for_item(item: ET.Element) -> list[TranscriptRef]:
 
 
 def fetch(url: str, timeout: int = 45) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": "podrag/0.1"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8", "replace")
+    return fetch_public_bytes(url, timeout=timeout).decode("utf-8", "replace")
 
 
 # ---------------------------------------------------------------- parsers
